@@ -21,16 +21,7 @@ const solarSystemBackButton = document.querySelector(".solar-system-back");
 const solarSystemModel = document.querySelector(".solar-system-model");
 const solarShipMarker = document.querySelector(".solar-system-ship-marker");
 const solarShip = document.querySelector(".solar-system-ship");
-const solarShipDialog = document.querySelector("#solar-ship-dialog");
-const solarShipDialogCloseButton = document.querySelector(".solar-project-panel__close");
-const solarProjectTitle = document.querySelector("#solar-project-title");
-const solarProjectDescription = document.querySelector("#solar-project-description");
-const solarProjectImage = document.querySelector("#solar-project-image");
-const solarProjectImageError = document.querySelector(".solar-project-gallery__error");
-const solarProjectPreviousButton = document.querySelector(".solar-project-dialog__project-nav--previous");
-const solarProjectNextButton = document.querySelector(".solar-project-dialog__project-nav--next");
-const solarProjectImagePreviousButton = document.querySelector(".solar-project-gallery__nav--previous");
-const solarProjectImageNextButton = document.querySelector(".solar-project-gallery__nav--next");
+const solarProjectDialog = document.querySelector("#solar-project-dialog");
 const solarDetailDialog = document.querySelector("#solar-detail-dialog");
 const solarDetailTitle = document.querySelector("#solar-detail-title");
 const solarDetailContent = document.querySelector("#solar-detail-content");
@@ -44,31 +35,6 @@ const solarModelOrbits = Array.from(document.querySelectorAll(".solar-model__orb
     period: Number(orbit.dataset.orbitPeriod),
     phase: index * Math.PI / 4,
 }));
-const solarProjects = [
-    {
-        templateId: "solar-project-1",
-        images: [
-            "static/images/projects/Project 1/AND gate.png",
-            "static/images/projects/Project 1/OR gate.png",
-            "static/images/projects/Project 1/NOT gate.png",
-        ],
-    },
-    {
-        templateId: "solar-project-2",
-        images: [
-            "static/images/projects/Project 2/Screenshot 2026-12-12 213254.png",
-            "static/images/projects/Project 2/Screenshot 2026-12-12 213416.png",
-            "static/images/projects/Project 2/Screenshot 2026-12-12 213520.png",
-        ],
-    },
-    {
-        templateId: "solar-project-3",
-        images: [
-            "static/images/projects/Project 3/Screenshot 2026-12-12 213625.png",
-            "static/images/projects/Project 3/Screenshot 2026-12-12 213637.png",
-        ],
-    },
-];
 const skillStars = document.querySelectorAll(".skill-star");
 const skillConstellations = document.querySelectorAll(".skill-constellation");
 const constellationBackButton = document.querySelector(".skill-constellation-back");
@@ -100,8 +66,6 @@ let activeConstellation = null;
 let solarShipPosition = null;
 let solarShipCurrentPlanet = 0;
 let solarShipJourney = null;
-let activeSolarProject = 0;
-let activeSolarProjectImage = 0;
 
 function setGalaxyInert(isInert) {
     for (const child of universe.children) {
@@ -445,9 +409,9 @@ document.addEventListener("keydown", (event) => {
     if (solarDetailDialog.open) {
         event.preventDefault();
         solarDetailDialog.close();
-    } else if (solarShipDialog.open) {
+    } else if (solarProjectDialog.open) {
         event.preventDefault();
-        solarShipDialog.close();
+        solarProjectDialog.close();
     } else if (futureGoalsDialog.open) {
         event.preventDefault();
         futureGoalsDialog.close();
@@ -506,37 +470,6 @@ function openSolarDetail(trigger) {
     solarDetailDialog.showModal();
 }
 
-function showSolarProjectImage(index) {
-    const project = solarProjects[activeSolarProject];
-    activeSolarProjectImage = (index + project.images.length) % project.images.length;
-    solarProjectImageError.hidden = true;
-    solarProjectImage.hidden = false;
-    solarProjectImage.src = project.images[activeSolarProjectImage];
-}
-
-function renderSolarProject() {
-    const project = solarProjects[activeSolarProject];
-    const template = document.getElementById(project.templateId);
-    if (!(template instanceof HTMLTemplateElement)) {
-        throw new Error(`Missing project description template: ${project.templateId}`);
-    }
-
-    solarProjectTitle.textContent = `Project ${activeSolarProject + 1}`;
-    solarProjectDescription.replaceChildren(template.content.cloneNode(true));
-    showSolarProjectImage(0);
-}
-
-function changeSolarProject(offset) {
-    activeSolarProject = (activeSolarProject + offset + solarProjects.length) % solarProjects.length;
-    renderSolarProject();
-}
-
-function openSolarProjects() {
-    activeSolarProject = 0;
-    renderSolarProject();
-    solarShipDialog.showModal();
-}
-
 for (const trigger of solarDetailTriggers) {
     trigger.addEventListener("click", () => openSolarDetail(trigger));
 }
@@ -546,30 +479,6 @@ solarDetailDialog.addEventListener("click", (event) => {
     if (event.target === solarDetailDialog) {
         solarDetailDialog.close();
     }
-});
-
-solarShip.addEventListener("click", openSolarProjects);
-solarShipDialogCloseButton.addEventListener("click", () => solarShipDialog.close());
-solarShipDialog.addEventListener("click", (event) => {
-    if (event.target === solarShipDialog) {
-        solarShipDialog.close();
-    }
-});
-solarProjectPreviousButton.addEventListener("click", () => changeSolarProject(-1));
-solarProjectNextButton.addEventListener("click", () => changeSolarProject(1));
-solarProjectImagePreviousButton.addEventListener("click", () => {
-    showSolarProjectImage(activeSolarProjectImage - 1);
-});
-solarProjectImageNextButton.addEventListener("click", () => {
-    showSolarProjectImage(activeSolarProjectImage + 1);
-});
-solarProjectImage.addEventListener("error", () => {
-    solarProjectImage.hidden = true;
-    solarProjectImageError.hidden = false;
-});
-solarProjectImage.addEventListener("load", () => {
-    solarProjectImage.hidden = false;
-    solarProjectImageError.hidden = true;
 });
 
 function updateSkillHighlight() {

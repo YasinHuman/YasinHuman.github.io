@@ -82,6 +82,10 @@ body {
     display: none;
 }
 
+.universe.has-focused-constellation .labels-toggle {
+    display: none;
+}
+
 .universe.has-focused-solar-system .galaxy-home-button {
     position: absolute;
     top: 58px;

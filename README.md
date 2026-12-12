@@ -21,6 +21,7 @@ index.html                  Page content and interactive solar-system details
 static/
   css/style.css             Layout, visuals, themes, and responsive styles
   js/galaxy.js              Galaxy rendering, animation, and interactions
+  js/projects.js            Project and image gallery navigation
   images/                   Image assets used by the site
 Education.txt               Education reference notes
 Interests&Hobbies.txt       Interests reference notes

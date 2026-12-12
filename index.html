@@ -5,9 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#080610">
     <meta name="description" content="A stylized spiral galaxy in deep space.">
-    <title>Galaxy</title>
+    <title>MyGalaxy</title>
     <link rel="stylesheet" href="static/css/style.css">
     <script src="static/js/galaxy.js" defer></script>
+    <script src="static/js/projects.js" defer></script>
 </head>
 <body>
     <main class="universe is-home" aria-label="Personal website and interactive galaxy">
@@ -93,7 +94,7 @@
                     <span class="solar-model__tooltip" aria-hidden="true">Sun · Interests</span>
                 </button>
                 <div class="solar-system-ship-marker">
-                    <button class="solar-system-ship" type="button" aria-label="Spaceship: open project gallery" aria-haspopup="dialog" aria-controls="solar-ship-dialog">
+                    <button class="solar-system-ship" type="button" aria-label="Spaceship: open project gallery" aria-haspopup="dialog" aria-controls="solar-project-dialog">
                         <img src="static/images/spaceShipSprite.png" alt="" aria-hidden="true">
                     </button>
                     <span class="solar-model__tooltip" aria-hidden="true">Projects</span>
@@ -115,13 +116,13 @@
                 <div class="solar-detail-dialog__body" id="solar-detail-content"></div>
             </div>
         </dialog>
-        <dialog class="solar-project-dialog" id="solar-ship-dialog" aria-labelledby="solar-project-title">
+        <dialog class="solar-project-dialog" id="solar-project-dialog" aria-labelledby="solar-project-title">
             <button class="solar-project-dialog__project-nav solar-project-dialog__project-nav--previous" type="button" aria-label="Previous project">
                 <span aria-hidden="true">&larr;</span>
             </button>
             <article class="solar-project-panel">
                 <header class="solar-project-panel__header">
-                    <h2 id="solar-project-title">Project 1</h2>
+                    <h2 id="solar-project-title">Project #1: Logic Gates</h2>
                     <button class="solar-project-panel__close" type="button" aria-label="Close projects">
                         <span aria-hidden="true">&times;</span>
                     </button>
@@ -411,7 +412,7 @@
             </button>
         </div>
         <button class="skill-constellation-back" type="button" hidden>
-            <span aria-hidden="true">&larr;</span> All constellations
+            <span aria-hidden="true">&larr;</span> Leave Constellation
         </button>
         <button class="shooting-star" type="button" data-bubble="Future Goals" aria-label="Open future goals" aria-haspopup="dialog" aria-controls="future-goals-dialog">
             <img src="static/images/shooting-star.png" alt="" aria-hidden="true">
