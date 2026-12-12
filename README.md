@@ -36,6 +36,7 @@ The text files are reference notes; the website currently uses content written i
 - Use **Home** to return to the landing page and **Hide labels/Show labels** to toggle the on-screen labels.
 - Select the black hole to view experiences.
 - Select the galaxy's **Interests/Education** marker to focus the solar system. Hover over the Sun or planets to see their labels, then select one to open its details.
+- In the focused solar system, the spaceship predicts planet positions and flies between them along straight-line intercept paths. Select it to browse the three projects with the side arrows; use the arrows beside the image to cycle through that project's images.
 - Select a constellation to focus its skills.
 - Select the shooting star for future goals or the space probe for contact information.
 - Use **Back to galaxy** or `Escape` to leave a focused view.

@@ -18,6 +18,19 @@ const futureGoalsDialogClose = document.querySelector(".future-goals-dialog__clo
 const solarSystem = document.querySelector(".solar-system");
 const solarSystemFocus = document.querySelector(".solar-system-focus");
 const solarSystemBackButton = document.querySelector(".solar-system-back");
+const solarSystemModel = document.querySelector(".solar-system-model");
+const solarShipMarker = document.querySelector(".solar-system-ship-marker");
+const solarShip = document.querySelector(".solar-system-ship");
+const solarShipDialog = document.querySelector("#solar-ship-dialog");
+const solarShipDialogCloseButton = document.querySelector(".solar-project-panel__close");
+const solarProjectTitle = document.querySelector("#solar-project-title");
+const solarProjectDescription = document.querySelector("#solar-project-description");
+const solarProjectImage = document.querySelector("#solar-project-image");
+const solarProjectImageError = document.querySelector(".solar-project-gallery__error");
+const solarProjectPreviousButton = document.querySelector(".solar-project-dialog__project-nav--previous");
+const solarProjectNextButton = document.querySelector(".solar-project-dialog__project-nav--next");
+const solarProjectImagePreviousButton = document.querySelector(".solar-project-gallery__nav--previous");
+const solarProjectImageNextButton = document.querySelector(".solar-project-gallery__nav--next");
 const solarDetailDialog = document.querySelector("#solar-detail-dialog");
 const solarDetailTitle = document.querySelector("#solar-detail-title");
 const solarDetailContent = document.querySelector("#solar-detail-content");
@@ -26,10 +39,36 @@ const solarDetailTriggers = solarSystemFocus.querySelectorAll(
     ".solar-model__planet, .solar-system-model__sun",
 );
 const solarModelOrbits = Array.from(document.querySelectorAll(".solar-model__orbit"), (orbit, index) => ({
+    element: orbit,
     planet: orbit.querySelector(".solar-model__planet"),
     period: Number(orbit.dataset.orbitPeriod),
     phase: index * Math.PI / 4,
 }));
+const solarProjects = [
+    {
+        templateId: "solar-project-1",
+        images: [
+            "static/images/projects/Project 1/AND gate.png",
+            "static/images/projects/Project 1/OR gate.png",
+            "static/images/projects/Project 1/NOT gate.png",
+        ],
+    },
+    {
+        templateId: "solar-project-2",
+        images: [
+            "static/images/projects/Project 2/Screenshot 2026-12-12 213254.png",
+            "static/images/projects/Project 2/Screenshot 2026-12-12 213416.png",
+            "static/images/projects/Project 2/Screenshot 2026-12-12 213520.png",
+        ],
+    },
+    {
+        templateId: "solar-project-3",
+        images: [
+            "static/images/projects/Project 3/Screenshot 2026-12-12 213625.png",
+            "static/images/projects/Project 3/Screenshot 2026-12-12 213637.png",
+        ],
+    },
+];
 const skillStars = document.querySelectorAll(".skill-star");
 const skillConstellations = document.querySelectorAll(".skill-constellation");
 const constellationBackButton = document.querySelector(".skill-constellation-back");
@@ -38,6 +77,8 @@ const particleCount = 10000;
 const armCount = 5;
 const inclination = Math.PI / 3;
 const foreshortening = Math.cos(inclination);
+const solarShipSpeed = 60;
+const solarShipInterceptWindow = 20;
 const palette = [
     "#8060bb",
     "#a47bdf",
@@ -56,6 +97,11 @@ let solarModelAnimationFrame = 0;
 let startTime = null;
 let solarModelStartTime = null;
 let activeConstellation = null;
+let solarShipPosition = null;
+let solarShipCurrentPlanet = 0;
+let solarShipJourney = null;
+let activeSolarProject = 0;
+let activeSolarProjectImage = 0;
 
 function setGalaxyInert(isInert) {
     for (const child of universe.children) {
@@ -202,12 +248,122 @@ function drawGalaxy(time) {
     solarSystem.style.top = `${labelY + 12}px`;
 }
 
-function drawSolarSystem(elapsed) {
-    for (const orbit of solarModelOrbits) {
-        const angle = orbit.phase + elapsed * (Math.PI * 2 / orbit.period);
-        orbit.planet.style.left = `${50 + Math.cos(angle) * 50}%`;
-        orbit.planet.style.top = `${50 + Math.sin(angle) * 50}%`;
+function calculatePlanetPosition(orbit, elapsed) {
+    const angle = orbit.phase + elapsed * (Math.PI * 2 / orbit.period);
+    const left = 50 + Math.cos(angle) * 50;
+    const top = 50 + Math.sin(angle) * 50;
+
+    return {
+        x: solarSystemModel.clientWidth / 2 + Math.cos(angle) * orbit.element.clientWidth / 2,
+        y: solarSystemModel.clientHeight / 2 + Math.sin(angle) * orbit.element.clientHeight / 2,
+        left,
+        top,
+    };
+}
+
+function findSolarShipInterceptTime(shipPosition, targetOrbit, elapsed) {
+    const remainingDistance = (flightTime) => {
+        const target = calculatePlanetPosition(targetOrbit, elapsed + flightTime);
+        return Math.hypot(target.x - shipPosition.x, target.y - shipPosition.y)
+            - solarShipSpeed * flightTime;
+    };
+    const step = 0.05;
+    let lowerBound = 0;
+
+    for (let upperBound = step; upperBound <= solarShipInterceptWindow; upperBound += step) {
+        if (remainingDistance(upperBound) > 0) {
+            lowerBound = upperBound;
+            continue;
+        }
+
+        let lower = lowerBound;
+        let upper = upperBound;
+        for (let iteration = 0; iteration < 24; iteration += 1) {
+            const midpoint = (lower + upper) / 2;
+            if (remainingDistance(midpoint) > 0) {
+                lower = midpoint;
+            } else {
+                upper = midpoint;
+            }
+        }
+        return upper;
     }
+
+    throw new Error("Unable to calculate a solar-system ship intercept.");
+}
+
+function planSolarShipJourney(elapsed) {
+    const targetIndex = (solarShipCurrentPlanet + 1) % solarModelOrbits.length;
+    const targetOrbit = solarModelOrbits[targetIndex];
+    const flightTime = findSolarShipInterceptTime(solarShipPosition, targetOrbit, elapsed);
+    const interceptPosition = calculatePlanetPosition(targetOrbit, elapsed + flightTime);
+
+    solarShipJourney = {
+        start: { ...solarShipPosition },
+        target: interceptPosition,
+        departureTime: elapsed,
+        flightTime,
+        targetIndex,
+    };
+}
+
+function positionSolarShip(position, directionX, directionY) {
+    const rotation = Math.atan2(directionY, directionX) * 180 / Math.PI + 90;
+    solarShipMarker.style.left = `${position.x}px`;
+    solarShipMarker.style.top = `${position.y}px`;
+    solarShip.style.setProperty("--ship-angle", `${rotation}deg`);
+}
+
+function updateSolarShip(elapsed, planetPositions) {
+    if (solarShipPosition === null) {
+        solarShipPosition = { ...planetPositions[solarShipCurrentPlanet] };
+    }
+
+    if (motionPreference.matches) {
+        solarShipJourney = null;
+        solarShipPosition = { ...planetPositions[solarShipCurrentPlanet] };
+        positionSolarShip(solarShipPosition, 0, -1);
+        return;
+    }
+
+    if (solarShipJourney === null) {
+        planSolarShipJourney(elapsed);
+    }
+
+    let journey = solarShipJourney;
+    const progress = Math.min(1, Math.max(0, (elapsed - journey.departureTime) / journey.flightTime));
+    let position = {
+        x: journey.start.x + (journey.target.x - journey.start.x) * progress,
+        y: journey.start.y + (journey.target.y - journey.start.y) * progress,
+    };
+
+    if (progress === 1) {
+        solarShipCurrentPlanet = journey.targetIndex;
+        solarShipPosition = { ...planetPositions[solarShipCurrentPlanet] };
+        solarShipJourney = null;
+        planSolarShipJourney(elapsed);
+        journey = solarShipJourney;
+        position = solarShipPosition;
+    } else {
+        solarShipPosition = position;
+    }
+
+    positionSolarShip(
+        position,
+        journey.target.x - journey.start.x,
+        journey.target.y - journey.start.y,
+    );
+}
+
+function drawSolarSystem(elapsed) {
+    const planetPositions = solarModelOrbits.map((orbit) => {
+        const position = calculatePlanetPosition(orbit, elapsed);
+        orbit.planet.style.left = `${position.left}%`;
+        orbit.planet.style.top = `${position.top}%`;
+        return position;
+    });
+
+    updateSolarShip(elapsed, planetPositions);
 }
 
 function animateSolarSystem(time) {
@@ -233,6 +389,7 @@ function updateMotionPreference() {
     if (universe.classList.contains("has-focused-solar-system")) {
         if (motionPreference.matches) {
             drawGalaxy(0);
+            resetSolarShip();
             drawSolarSystem(0);
             return;
         }
@@ -288,6 +445,9 @@ document.addEventListener("keydown", (event) => {
     if (solarDetailDialog.open) {
         event.preventDefault();
         solarDetailDialog.close();
+    } else if (solarShipDialog.open) {
+        event.preventDefault();
+        solarShipDialog.close();
     } else if (futureGoalsDialog.open) {
         event.preventDefault();
         futureGoalsDialog.close();
@@ -307,6 +467,7 @@ document.addEventListener("keydown", (event) => {
 });
 
 function focusSolarSystem() {
+    resetSolarShip();
     universe.classList.add("has-focused-solar-system");
     solarSystem.setAttribute("aria-expanded", "true");
     solarSystem.disabled = true;
@@ -327,6 +488,12 @@ function returnToGalaxy() {
 solarSystem.addEventListener("click", focusSolarSystem);
 solarSystemBackButton.addEventListener("click", returnToGalaxy);
 
+function resetSolarShip() {
+    solarShipPosition = null;
+    solarShipCurrentPlanet = 0;
+    solarShipJourney = null;
+}
+
 function openSolarDetail(trigger) {
     const template = document.querySelector(`#solar-detail-${trigger.dataset.detailId}`);
     if (!(template instanceof HTMLTemplateElement)) {
@@ -339,6 +506,37 @@ function openSolarDetail(trigger) {
     solarDetailDialog.showModal();
 }
 
+function showSolarProjectImage(index) {
+    const project = solarProjects[activeSolarProject];
+    activeSolarProjectImage = (index + project.images.length) % project.images.length;
+    solarProjectImageError.hidden = true;
+    solarProjectImage.hidden = false;
+    solarProjectImage.src = project.images[activeSolarProjectImage];
+}
+
+function renderSolarProject() {
+    const project = solarProjects[activeSolarProject];
+    const template = document.getElementById(project.templateId);
+    if (!(template instanceof HTMLTemplateElement)) {
+        throw new Error(`Missing project description template: ${project.templateId}`);
+    }
+
+    solarProjectTitle.textContent = `Project ${activeSolarProject + 1}`;
+    solarProjectDescription.replaceChildren(template.content.cloneNode(true));
+    showSolarProjectImage(0);
+}
+
+function changeSolarProject(offset) {
+    activeSolarProject = (activeSolarProject + offset + solarProjects.length) % solarProjects.length;
+    renderSolarProject();
+}
+
+function openSolarProjects() {
+    activeSolarProject = 0;
+    renderSolarProject();
+    solarShipDialog.showModal();
+}
+
 for (const trigger of solarDetailTriggers) {
     trigger.addEventListener("click", () => openSolarDetail(trigger));
 }
@@ -348,6 +546,30 @@ solarDetailDialog.addEventListener("click", (event) => {
     if (event.target === solarDetailDialog) {
         solarDetailDialog.close();
     }
+});
+
+solarShip.addEventListener("click", openSolarProjects);
+solarShipDialogCloseButton.addEventListener("click", () => solarShipDialog.close());
+solarShipDialog.addEventListener("click", (event) => {
+    if (event.target === solarShipDialog) {
+        solarShipDialog.close();
+    }
+});
+solarProjectPreviousButton.addEventListener("click", () => changeSolarProject(-1));
+solarProjectNextButton.addEventListener("click", () => changeSolarProject(1));
+solarProjectImagePreviousButton.addEventListener("click", () => {
+    showSolarProjectImage(activeSolarProjectImage - 1);
+});
+solarProjectImageNextButton.addEventListener("click", () => {
+    showSolarProjectImage(activeSolarProjectImage + 1);
+});
+solarProjectImage.addEventListener("error", () => {
+    solarProjectImage.hidden = true;
+    solarProjectImageError.hidden = false;
+});
+solarProjectImage.addEventListener("load", () => {
+    solarProjectImage.hidden = false;
+    solarProjectImageError.hidden = true;
 });
 
 function updateSkillHighlight() {

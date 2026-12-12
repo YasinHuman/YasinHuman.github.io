@@ -92,8 +92,14 @@
                 <button class="solar-system-model__sun" type="button" data-label="Sun · Interests" data-detail-id="interests" data-detail-theme="sun" data-detail-title="Interests" aria-label="Sun: Interests" aria-haspopup="dialog" aria-controls="solar-detail-dialog">
                     <span class="solar-model__tooltip" aria-hidden="true">Sun · Interests</span>
                 </button>
+                <div class="solar-system-ship-marker">
+                    <button class="solar-system-ship" type="button" aria-label="Spaceship: open project gallery" aria-haspopup="dialog" aria-controls="solar-ship-dialog">
+                        <img src="static/images/spaceShipSprite.png" alt="" aria-hidden="true">
+                    </button>
+                    <span class="solar-model__tooltip" aria-hidden="true">Projects</span>
+                </div>
             </div>
-            <p class="solar-system-focus__hint">Hover over the Sun or planets</p>
+            <p class="solar-system-focus__hint">Hover over the Sun, planets or spaceship</p>
         </section>
         <button class="solar-system-back" type="button" aria-controls="solar-system-focus" hidden>
             <span aria-hidden="true">&larr;</span> Back to galaxy
@@ -109,6 +115,47 @@
                 <div class="solar-detail-dialog__body" id="solar-detail-content"></div>
             </div>
         </dialog>
+        <dialog class="solar-project-dialog" id="solar-ship-dialog" aria-labelledby="solar-project-title">
+            <button class="solar-project-dialog__project-nav solar-project-dialog__project-nav--previous" type="button" aria-label="Previous project">
+                <span aria-hidden="true">&larr;</span>
+            </button>
+            <article class="solar-project-panel">
+                <header class="solar-project-panel__header">
+                    <h2 id="solar-project-title">Project 1</h2>
+                    <button class="solar-project-panel__close" type="button" aria-label="Close projects">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </header>
+                <div class="solar-project-panel__description" id="solar-project-description" aria-live="polite"></div>
+                <div class="solar-project-gallery" aria-label="Project images">
+                    <button class="solar-project-gallery__nav solar-project-gallery__nav--previous" type="button" aria-label="Previous image">
+                        <span aria-hidden="true">&larr;</span>
+                    </button>
+                    <figure class="solar-project-gallery__figure">
+                        <img id="solar-project-image" src="" alt="">
+                        <p class="solar-project-gallery__error" role="status" hidden>Unable to load this project image.</p>
+                    </figure>
+                    <button class="solar-project-gallery__nav solar-project-gallery__nav--next" type="button" aria-label="Next image">
+                        <span aria-hidden="true">&rarr;</span>
+                    </button>
+                </div>
+            </article>
+            <button class="solar-project-dialog__project-nav solar-project-dialog__project-nav--next" type="button" aria-label="Next project">
+                <span aria-hidden="true">&rarr;</span>
+            </button>
+        </dialog>
+        <template id="solar-project-1">
+            <p>For project 1, me and my group had to use electronic parts such as resistors, jumper wires, buttons, transistors, LEDs with a breadboard to implicate AND gates, OR gates, and NOT gates. We then had to record the construction process, create a video explaining the process and publish it. Here's the link:</p>
+            <a href="https://youtu.be/XP1Vj3g1zeY" target="_blank" rel="noreferrer">Open project video</a>
+        </template>
+        <template id="solar-project-2">
+            <p>For project 2, me and my group picked out a school. For this project, we used Microsoft's public Hour of Code teaching guide to teach middle schoolers about coding, using a gamified block coding app. We recorded the lecture, and published it. Here's the link:</p>
+            <a href="https://youtu.be/lg_Qs6voI-I?si=U--VAnXXshnI0l72" target="_blank" rel="noreferrer">Open project video</a>
+        </template>
+        <template id="solar-project-3">
+            <p>For project 3, my and my team had to program a lego robot so that it could track a path and follow it. We used MakeCode's programming software to construct and upload the code into the robot. We then created a video explaining the code and published it. Here's the link:</p>
+            <a href="https://youtube.com/shorts/xyrdPRrcuvA?feature=share" target="_blank" rel="noreferrer">Open project video</a>
+        </template>
         <template id="solar-detail-interests">
             <div class="solar-detail-grid">
                 <article><h3>Basketball</h3><p>I have been playing basketball since childhood and love playing casually with friends.</p></article>
