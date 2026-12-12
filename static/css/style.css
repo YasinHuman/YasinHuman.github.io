@@ -2210,17 +2210,14 @@ a.contact-item__value:hover {
 }
 
 .universe.has-labels-hidden .solar-system__label,
-.universe.has-labels-hidden .solar-model__tooltip,
-.universe.has-labels-hidden .skill-tooltip,
-.universe.has-labels-hidden .skill-constellation__title {
+.universe.has-labels-hidden .solar-model__tooltip {
     visibility: hidden !important;
     opacity: 0 !important;
 }
 
 .universe.has-labels-hidden .black-hole::after,
 .universe.has-labels-hidden .shooting-star::after,
-.universe.has-labels-hidden .space-probe::after,
-.universe.has-labels-hidden .skill-constellation__select::after {
+.universe.has-labels-hidden .space-probe::after {
     visibility: hidden !important;
     content: none !important;
 }
