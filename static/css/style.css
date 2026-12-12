@@ -832,8 +832,10 @@ body {
 .solar-project-gallery__figure {
     display: grid;
     min-width: 0;
-    height: min(44svh, 360px);
-    min-height: 150px;
+    max-width: 100%;
+    max-height: min(44svh, 360px);
+    min-height: 0;
+    justify-self: center;
     place-items: center;
     margin: 0;
     overflow: hidden;
@@ -2113,8 +2115,7 @@ a.contact-item__value:hover {
     }
 
     .solar-project-gallery__figure {
-        height: min(38svh, 290px);
-        min-height: 130px;
+        max-height: min(38svh, 290px);
     }
 
     .space-probe {

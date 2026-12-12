@@ -5,6 +5,7 @@
     const projectTitle = document.querySelector("#solar-project-title");
     const projectDescription = document.querySelector("#solar-project-description");
     const projectImage = document.querySelector("#solar-project-image");
+    const projectImageFigure = projectImage.closest(".solar-project-gallery__figure");
     const projectImageError = document.querySelector(".solar-project-gallery__error");
     const previousProjectButton = document.querySelector(".solar-project-dialog__project-nav--previous");
     const nextProjectButton = document.querySelector(".solar-project-dialog__project-nav--next");
@@ -42,9 +43,39 @@
     let activeProjectIndex = 0;
     let activeImageIndex = 0;
 
+    function fitProjectImage() {
+        if (!projectImage.naturalWidth || !projectImage.naturalHeight) {
+            return;
+        }
+
+        const gallery = projectImageFigure.closest(".solar-project-gallery");
+        const figureStyles = window.getComputedStyle(projectImageFigure);
+        const galleryStyles = window.getComputedStyle(gallery);
+        const borderWidth = Number.parseFloat(figureStyles.borderLeftWidth)
+            + Number.parseFloat(figureStyles.borderRightWidth);
+        const borderHeight = Number.parseFloat(figureStyles.borderTopWidth)
+            + Number.parseFloat(figureStyles.borderBottomWidth);
+        const gap = Number.parseFloat(galleryStyles.columnGap);
+        const availableWidth = gallery.clientWidth
+            - previousImageButton.offsetWidth
+            - nextImageButton.offsetWidth
+            - gap * 2
+            - borderWidth;
+        const availableHeight = Number.parseFloat(figureStyles.maxHeight) - borderHeight;
+        const scale = Math.min(
+            availableWidth / projectImage.naturalWidth,
+            availableHeight / projectImage.naturalHeight,
+        );
+
+        projectImageFigure.style.width = `${projectImage.naturalWidth * scale + borderWidth}px`;
+        projectImageFigure.style.height = `${projectImage.naturalHeight * scale + borderHeight}px`;
+    }
+
     function showProjectImage(index) {
         const project = projects[activeProjectIndex];
         activeImageIndex = (index + project.images.length) % project.images.length;
+        projectImageFigure.style.width = "";
+        projectImageFigure.style.height = "";
         projectImageError.hidden = true;
         projectImage.hidden = false;
         projectImage.src = project.images[activeImageIndex];
@@ -91,5 +122,7 @@
     projectImage.addEventListener("load", () => {
         projectImage.hidden = false;
         projectImageError.hidden = true;
+        fitProjectImage();
     });
+    window.addEventListener("resize", fitProjectImage);
 })();
