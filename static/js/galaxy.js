@@ -1,0 +1,377 @@
+const canvas = document.querySelector("#galaxy");
+const context = canvas.getContext("2d");
+const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+const universe = document.querySelector(".universe");
+const blackHole = document.querySelector(".black-hole");
+const experienceDialog = document.querySelector("#experience-dialog");
+const experienceDialogClose = document.querySelector(".experience-dialog__close");
+const spaceProbe = document.querySelector(".space-probe");
+const contactDialog = document.querySelector("#contact-dialog");
+const contactDialogClose = document.querySelector(".contact-dialog__close");
+const shootingStar = document.querySelector(".shooting-star");
+const futureGoalsDialog = document.querySelector("#future-goals-dialog");
+const futureGoalsDialogClose = document.querySelector(".future-goals-dialog__close");
+const solarSystem = document.querySelector(".solar-system");
+const solarSystemFocus = document.querySelector(".solar-system-focus");
+const solarSystemBackButton = document.querySelector(".solar-system-back");
+const solarDetailDialog = document.querySelector("#solar-detail-dialog");
+const solarDetailTitle = document.querySelector("#solar-detail-title");
+const solarDetailContent = document.querySelector("#solar-detail-content");
+const solarDetailCloseButton = document.querySelector(".solar-detail-dialog__close");
+const solarDetailTriggers = solarSystemFocus.querySelectorAll(
+    ".solar-model__planet, .solar-system-model__sun",
+);
+const solarModelOrbits = Array.from(document.querySelectorAll(".solar-model__orbit"), (orbit, index) => ({
+    planet: orbit.querySelector(".solar-model__planet"),
+    period: Number(orbit.dataset.orbitPeriod),
+    phase: index * Math.PI / 4,
+}));
+const skillStars = document.querySelectorAll(".skill-star");
+const skillConstellations = document.querySelectorAll(".skill-constellation");
+const constellationBackButton = document.querySelector(".skill-constellation-back");
+
+const particleCount = 10000;
+const armCount = 5;
+const inclination = Math.PI / 3;
+const foreshortening = Math.cos(inclination);
+const palette = [
+    "#8060bb",
+    "#a47bdf",
+    "#c3a0f4",
+    "#e1caff",
+    "#f1e7ff",
+    "#6c62a9",
+];
+const solarSystemColors = ["#ffe477", "#ff9a54", "#ff6868", "#83ee9c", "#ffbe63"];
+
+let width = 0;
+let height = 0;
+let pixelRatio = 1;
+let animationFrame = 0;
+let solarModelAnimationFrame = 0;
+let startTime = null;
+let solarModelStartTime = null;
+let activeConstellation = null;
+
+function randomGenerator(seed) {
+    let value = seed;
+    return () => {
+        value = (value * 1664525 + 1013904223) % 4294967296;
+        return value / 4294967296;
+    };
+}
+
+function createParticles() {
+    const random = randomGenerator(481516);
+    return Array.from({ length: particleCount }, (_, index) => {
+        const distance = Math.sqrt(random());
+        const angle = (index % armCount) * (Math.PI * 2 / armCount)
+            + distance * 6.4
+            + (random() - 0.5) * (0.38 + distance * 0.72);
+        const size = random() > 0.986 ? 1.35 + random() * 0.85 : 0.35 + random() * 0.85;
+
+        return {
+            distance,
+            angle,
+            size,
+            color: Math.floor(random() * palette.length),
+            speed: 0.14,
+        };
+    });
+}
+
+const particles = createParticles();
+const solarSystemParticles = solarSystemColors.map((color, index) => ({
+    distance: 0.432,
+    angle: -Math.PI / 4 + (index - 2) * 0.035,
+    size: 1.8 + randomGenerator(90210 + index)() * 0.6,
+    color,
+    speed: 0.14,
+}));
+
+function resizeCanvas() {
+    const bounds = canvas.getBoundingClientRect();
+    pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+    width = bounds.width;
+    height = bounds.height;
+    canvas.width = Math.round(width * pixelRatio);
+    canvas.height = Math.round(height * pixelRatio);
+    context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+
+    if (motionPreference.matches) {
+        drawGalaxy(0);
+    }
+}
+
+function drawGalaxy(time) {
+    context.clearRect(0, 0, width, height);
+
+    const centerX = width * 0.5;
+    const centerY = height * 0.5;
+    const radius = Math.min(width * 0.66, height * 0.66);
+    const elapsed = time / 1000;
+
+    for (let colorIndex = 0; colorIndex < palette.length; colorIndex += 1) {
+        context.beginPath();
+        context.fillStyle = palette[colorIndex];
+        context.globalAlpha = 0.82;
+
+        for (const particle of particles) {
+            if (particle.color !== colorIndex) {
+                continue;
+            }
+
+            const angle = particle.angle + elapsed * particle.speed;
+            const distance = particle.distance * radius;
+            const x = centerX + Math.cos(angle) * distance;
+            const y = centerY + Math.sin(angle) * distance * foreshortening;
+            context.moveTo(x + particle.size, y);
+            context.arc(x, y, particle.size, 0, Math.PI * 2);
+        }
+
+        context.fill();
+    }
+
+    context.globalAlpha = 1;
+    let labelX = centerX;
+    let labelY = centerY;
+    const labelAnchorIndex = Math.floor(solarSystemParticles.length / 2);
+
+    solarSystemParticles.forEach((particle, index) => {
+        const angle = particle.angle + elapsed * particle.speed;
+        const distance = particle.distance * radius;
+        const x = centerX + Math.cos(angle) * distance;
+        const y = centerY + Math.sin(angle) * distance * foreshortening;
+
+        context.beginPath();
+        context.fillStyle = particle.color;
+        context.globalAlpha = 0.96;
+        context.arc(x, y, particle.size, 0, Math.PI * 2);
+        context.fill();
+
+        if (index === labelAnchorIndex) {
+            labelX = x;
+            labelY = y;
+        }
+    });
+
+    context.globalAlpha = 1;
+    solarSystem.style.left = `${labelX + 5}px`;
+    solarSystem.style.top = `${labelY + 12}px`;
+}
+
+function drawSolarSystem(elapsed) {
+    for (const orbit of solarModelOrbits) {
+        const angle = orbit.phase + elapsed * (Math.PI * 2 / orbit.period);
+        orbit.planet.style.left = `${50 + Math.cos(angle) * 50}%`;
+        orbit.planet.style.top = `${50 + Math.sin(angle) * 50}%`;
+    }
+}
+
+function animateSolarSystem(time) {
+    if (solarModelStartTime === null) {
+        solarModelStartTime = time;
+    }
+
+    drawSolarSystem((time - solarModelStartTime) / 1000);
+    solarModelAnimationFrame = window.requestAnimationFrame(animateSolarSystem);
+}
+
+function animate(time) {
+    if (startTime === null) {
+        startTime = time;
+    }
+    drawGalaxy(time - startTime);
+    animationFrame = window.requestAnimationFrame(animate);
+}
+
+function updateMotionPreference() {
+    window.cancelAnimationFrame(animationFrame);
+    window.cancelAnimationFrame(solarModelAnimationFrame);
+    if (universe.classList.contains("has-focused-solar-system")) {
+        if (motionPreference.matches) {
+            drawGalaxy(0);
+            drawSolarSystem(0);
+            return;
+        }
+
+        solarModelStartTime = null;
+        solarModelAnimationFrame = window.requestAnimationFrame(animateSolarSystem);
+        return;
+    }
+
+    if (motionPreference.matches) {
+        drawGalaxy(0);
+        return;
+    }
+
+    startTime = null;
+    animationFrame = window.requestAnimationFrame(animate);
+}
+
+window.addEventListener("resize", resizeCanvas);
+motionPreference.addEventListener("change", updateMotionPreference);
+resizeCanvas();
+updateMotionPreference();
+
+blackHole.addEventListener("click", () => experienceDialog.showModal());
+experienceDialogClose.addEventListener("click", () => experienceDialog.close());
+spaceProbe.addEventListener("click", () => contactDialog.showModal());
+contactDialogClose.addEventListener("click", () => contactDialog.close());
+shootingStar.addEventListener("click", () => futureGoalsDialog.showModal());
+futureGoalsDialogClose.addEventListener("click", () => futureGoalsDialog.close());
+experienceDialog.addEventListener("click", (event) => {
+    if (event.target === experienceDialog) {
+        experienceDialog.close();
+    }
+});
+contactDialog.addEventListener("click", (event) => {
+    if (event.target === contactDialog) {
+        contactDialog.close();
+    }
+});
+futureGoalsDialog.addEventListener("click", (event) => {
+    if (event.target === futureGoalsDialog) {
+        futureGoalsDialog.close();
+    }
+});
+document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") {
+        return;
+    }
+
+    if (solarDetailDialog.open) {
+        event.preventDefault();
+        solarDetailDialog.close();
+    } else if (futureGoalsDialog.open) {
+        event.preventDefault();
+        futureGoalsDialog.close();
+    } else if (experienceDialog.open) {
+        event.preventDefault();
+        experienceDialog.close();
+    } else if (contactDialog.open) {
+        event.preventDefault();
+        contactDialog.close();
+    } else if (universe.classList.contains("has-focused-solar-system")) {
+        event.preventDefault();
+        returnToGalaxy();
+    } else if (activeConstellation !== null) {
+        event.preventDefault();
+        returnToConstellations();
+    }
+});
+
+function focusSolarSystem() {
+    universe.classList.add("has-focused-solar-system");
+    solarSystem.setAttribute("aria-expanded", "true");
+    solarSystem.disabled = true;
+    solarSystemFocus.setAttribute("aria-hidden", "false");
+    solarSystemBackButton.hidden = false;
+    updateMotionPreference();
+}
+
+function returnToGalaxy() {
+    universe.classList.remove("has-focused-solar-system");
+    solarSystem.setAttribute("aria-expanded", "false");
+    solarSystem.disabled = false;
+    solarSystemFocus.setAttribute("aria-hidden", "true");
+    solarSystemBackButton.hidden = true;
+    updateMotionPreference();
+}
+
+solarSystem.addEventListener("click", focusSolarSystem);
+solarSystemBackButton.addEventListener("click", returnToGalaxy);
+
+function openSolarDetail(trigger) {
+    const template = document.querySelector(`#solar-detail-${trigger.dataset.detailId}`);
+    if (!(template instanceof HTMLTemplateElement)) {
+        throw new Error(`Missing solar-system detail template: ${trigger.dataset.detailId}`);
+    }
+
+    solarDetailTitle.textContent = trigger.dataset.detailTitle;
+    solarDetailContent.replaceChildren(template.content.cloneNode(true));
+    solarDetailDialog.dataset.theme = trigger.dataset.detailTheme;
+    solarDetailDialog.showModal();
+}
+
+for (const trigger of solarDetailTriggers) {
+    trigger.addEventListener("click", () => openSolarDetail(trigger));
+}
+
+solarDetailCloseButton.addEventListener("click", () => solarDetailDialog.close());
+solarDetailDialog.addEventListener("click", (event) => {
+    if (event.target === solarDetailDialog) {
+        solarDetailDialog.close();
+    }
+});
+
+function updateSkillHighlight() {
+    const activeSkillStar = document.querySelector(
+        ".skill-star:not(:disabled):hover, .skill-star:not(:disabled):focus",
+    );
+    universe.classList.toggle("has-active-skill", activeSkillStar !== null);
+}
+
+function returnToConstellations() {
+    if (activeConstellation === null) {
+        return;
+    }
+
+    const previousSelectButton = activeConstellation.querySelector(".skill-constellation__select");
+    activeConstellation = null;
+    universe.classList.remove("has-focused-constellation", "has-active-skill");
+    constellationBackButton.hidden = true;
+
+    for (const constellation of skillConstellations) {
+        constellation.classList.remove("is-selected");
+        constellation.setAttribute("aria-hidden", "false");
+        constellation.querySelector(".skill-constellation__select").disabled = false;
+        constellation.querySelector(".skill-constellation__select").setAttribute("aria-expanded", "false");
+    }
+
+    for (const skillStar of skillStars) {
+        skillStar.disabled = true;
+    }
+
+    previousSelectButton.focus();
+}
+
+function focusConstellation(selectedConstellation) {
+    activeConstellation = selectedConstellation;
+    universe.classList.add("has-focused-constellation");
+    constellationBackButton.hidden = false;
+
+    for (const constellation of skillConstellations) {
+        const isSelected = constellation === selectedConstellation;
+        const selectButton = constellation.querySelector(".skill-constellation__select");
+        constellation.classList.toggle("is-selected", isSelected);
+        constellation.setAttribute("aria-hidden", String(!isSelected));
+        selectButton.disabled = true;
+        selectButton.setAttribute("aria-expanded", String(isSelected));
+    }
+
+    for (const skillStar of skillStars) {
+        skillStar.disabled = !selectedConstellation.contains(skillStar);
+    }
+
+    constellationBackButton.focus();
+    updateSkillHighlight();
+}
+
+for (const constellation of skillConstellations) {
+    const selectButton = constellation.querySelector(".skill-constellation__select");
+    selectButton.addEventListener("click", () => focusConstellation(constellation));
+}
+
+for (const skillStar of skillStars) {
+    skillStar.disabled = true;
+}
+
+constellationBackButton.addEventListener("click", returnToConstellations);
+
+for (const skillStar of skillStars) {
+    skillStar.addEventListener("pointerenter", updateSkillHighlight);
+    skillStar.addEventListener("pointerleave", updateSkillHighlight);
+    skillStar.addEventListener("focus", updateSkillHighlight);
+    skillStar.addEventListener("blur", updateSkillHighlight);
+}

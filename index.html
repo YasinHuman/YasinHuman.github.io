@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#080610">
+    <meta name="description" content="A stylized spiral galaxy in deep space.">
+    <title>Galaxy</title>
+    <link rel="stylesheet" href="static/css/style.css">
+    <script src="static/js/galaxy.js" defer></script>
+</head>
+<body>
+    <main class="universe" aria-label="A stylized spiral galaxy">
+        <div class="space-glow" aria-hidden="true"></div>
+        <canvas
+            class="galaxy-canvas"
+            id="galaxy"
+            aria-label="A spiral galaxy with ten thousand orbiting stars, seen from a 60-degree incline."
+            role="img"
+        ></canvas>
+
+        <div class="galaxy-haze" aria-hidden="true"></div>
+        <button
+            class="solar-system"
+            type="button"
+            aria-label="Focus on Interests and Education"
+            aria-expanded="false"
+            aria-controls="solar-system-focus"
+        >
+            <span class="solar-system__label">Interests/Education</span>
+        </button>
+        <button class="black-hole" type="button" data-bubble="Experiences" aria-label="Open experiences" aria-haspopup="dialog" aria-controls="experience-dialog">
+            <span class="black-hole-corona"></span>
+            <span class="black-hole-core"></span>
+        </button>
+        <section
+            class="solar-system-focus"
+            id="solar-system-focus"
+            aria-labelledby="solar-system-title"
+            aria-hidden="true"
+        >
+            <h1 class="solar-system-focus__title" id="solar-system-title">Interests/Education</h1>
+            <div
+                class="solar-system-model"
+                role="group"
+                aria-label="Interactive solar system. Select the Sun for interests or a planet for education."
+            >
+                <div class="solar-model__orbit solar-model__orbit--mercury" data-orbit-period="5">
+                    <button class="solar-model__planet" type="button" data-label="Mercury - Math" data-detail-id="math" data-detail-theme="mercury" data-detail-title="Math" aria-label="Mercury: Math education" aria-haspopup="dialog" aria-controls="solar-detail-dialog">
+                        <span class="solar-model__tooltip" aria-hidden="true">Mercury - Math</span>
+                    </button>
+                </div>
+                <div class="solar-model__orbit solar-model__orbit--venus" data-orbit-period="9">
+                    <button class="solar-model__planet" type="button" data-label="Venus - Physics" data-detail-id="physics" data-detail-theme="venus" data-detail-title="Physics" aria-label="Venus: Physics education" aria-haspopup="dialog" aria-controls="solar-detail-dialog">
+                        <span class="solar-model__tooltip" aria-hidden="true">Venus - Physics</span>
+                    </button>
+                </div>
+                <div class="solar-model__orbit solar-model__orbit--earth" data-orbit-period="13">
+                    <button class="solar-model__planet" type="button" data-label="Earth - Chemistry" data-detail-id="chemistry" data-detail-theme="earth" data-detail-title="Chemistry" aria-label="Earth: Chemistry education" aria-haspopup="dialog" aria-controls="solar-detail-dialog">
+                        <span class="solar-model__tooltip" aria-hidden="true">Earth - Chemistry</span>
+                    </button>
+                </div>
+                <div class="solar-model__orbit solar-model__orbit--mars" data-orbit-period="18">
+                    <button class="solar-model__planet" type="button" data-label="Mars - Business Management" data-detail-id="business-management" data-detail-theme="mars" data-detail-title="Business Management" aria-label="Mars: Business Management education" aria-haspopup="dialog" aria-controls="solar-detail-dialog">
+                        <span class="solar-model__tooltip" aria-hidden="true">Mars - Business Management</span>
+                    </button>
+                </div>
+                <div class="solar-model__orbit solar-model__orbit--jupiter" data-orbit-period="26">
+                    <button class="solar-model__planet" type="button" data-label="Jupiter - Computer Science" data-detail-id="computer-science" data-detail-theme="jupiter" data-detail-title="Computer Science" aria-label="Jupiter: Computer Science education" aria-haspopup="dialog" aria-controls="solar-detail-dialog">
+                        <span class="solar-model__tooltip" aria-hidden="true">Jupiter - Computer Science</span>
+                    </button>
+                </div>
+                <div class="solar-model__orbit solar-model__orbit--saturn" data-orbit-period="34">
+                    <button class="solar-model__planet" type="button" data-label="Saturn - English" data-detail-id="english" data-detail-theme="saturn" data-detail-title="English" aria-label="Saturn: English education" aria-haspopup="dialog" aria-controls="solar-detail-dialog">
+                        <span class="solar-model__tooltip" aria-hidden="true">Saturn - English</span>
+                    </button>
+                </div>
+                <div class="solar-model__orbit solar-model__orbit--uranus" data-orbit-period="43">
+                    <button class="solar-model__planet" type="button" data-label="Uranus - French" data-detail-id="french" data-detail-theme="uranus" data-detail-title="French" aria-label="Uranus: French education" aria-haspopup="dialog" aria-controls="solar-detail-dialog">
+                        <span class="solar-model__tooltip" aria-hidden="true">Uranus - French</span>
+                    </button>
+                </div>
+                <div class="solar-model__orbit solar-model__orbit--neptune" data-orbit-period="52">
+                    <button class="solar-model__planet" type="button" data-label="Neptune - Other Languages" data-detail-id="other-languages" data-detail-theme="neptune" data-detail-title="Other Languages" aria-label="Neptune: Other languages" aria-haspopup="dialog" aria-controls="solar-detail-dialog">
+                        <span class="solar-model__tooltip" aria-hidden="true">Neptune - Other Languages</span>
+                    </button>
+                </div>
+                <button class="solar-system-model__sun" type="button" data-label="Sun · Interests" data-detail-id="interests" data-detail-theme="sun" data-detail-title="Interests" aria-label="Sun: Interests" aria-haspopup="dialog" aria-controls="solar-detail-dialog">
+                    <span class="solar-model__tooltip" aria-hidden="true">Sun · Interests</span>
+                </button>
+            </div>
+            <p class="solar-system-focus__hint">Hover over the Sun or planets</p>
+        </section>
+        <button class="solar-system-back" type="button" aria-controls="solar-system-focus" hidden>
+            <span aria-hidden="true">&larr;</span> Back to galaxy
+        </button>
+        <dialog class="solar-detail-dialog" id="solar-detail-dialog" aria-labelledby="solar-detail-title">
+            <div class="solar-detail-dialog__content">
+                <header class="solar-detail-dialog__header">
+                    <h2 id="solar-detail-title"></h2>
+                    <button class="solar-detail-dialog__close" type="button" aria-label="Close details">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </header>
+                <div class="solar-detail-dialog__body" id="solar-detail-content"></div>
+            </div>
+        </dialog>
+        <template id="solar-detail-interests">
+            <div class="solar-detail-grid">
+                <article><h3>Basketball</h3><p>I have been playing basketball since childhood and love playing casually with friends.</p></article>
+                <article><h3>Cooking</h3><p>I occasionally enjoy cooking.</p></article>
+                <article><h3>Walking</h3><p>I go for night walks every day for about an hour.</p></article>
+                <article><h3>Problem/Puzzle Solving</h3><p>I like solving things in my free time and playing with toys like Rubik's cubes.</p></article>
+                <article><h3>Video Games</h3><p>Most of my time is spent playing video games. My favorite game is Rocket League.</p></article>
+                <article><h3>Music</h3><p>I listen to music while doing almost anything and everything. I mostly listen to Outsider House.</p></article>
+                <article><h3>Chess</h3><p>I have been playing chess for many years and have reached a peak rating of 1300.</p></article>
+            </div>
+        </template>
+        <template id="solar-detail-math">
+            <ul class="solar-detail-list"><li>IB Math AA HL - Grade 6</li><li>CSCA Math - Grade: Soon</li></ul>
+        </template>
+        <template id="solar-detail-physics">
+            <ul class="solar-detail-list"><li>IB Physics HL - Grade 6</li><li>CSCA Physics - Grade: Soon</li></ul>
+        </template>
+        <template id="solar-detail-chemistry">
+            <ul class="solar-detail-list"><li>IB Chemistry HL - Grade 5</li><li>CSCA Chemistry - Grade: Soon</li></ul>
+        </template>
+        <template id="solar-detail-business-management">
+            <ul class="solar-detail-list"><li>IB Business Management SL - Grade 5</li></ul>
+        </template>
+        <template id="solar-detail-computer-science">
+            <ul class="solar-detail-list"><li>Self-taught programmer</li><li>Intern experience</li></ul>
+        </template>
+        <template id="solar-detail-english">
+            <ul class="solar-detail-list"><li>IB English A SL - Grade 5</li><li>IELTS - 7.0</li></ul>
+        </template>
+        <template id="solar-detail-french">
+            <ul class="solar-detail-list"><li>IB French ab initio - Grade 6</li><li>B2 level French fluency</li></ul>
+        </template>
+        <template id="solar-detail-other-languages">
+            <ul class="solar-detail-list"><li>Azerbaijani - Native</li><li>Turkish</li></ul>
+        </template>
+        <dialog class="experience-dialog" id="experience-dialog" aria-labelledby="experience-title">
+            <div class="experience-dialog__content">
+                <header class="experience-dialog__header">
+                    <h2 id="experience-title">Experiences</h2>
+                    <button class="experience-dialog__close" type="button" aria-label="Close experiences">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </header>
+                <div class="experience-cards">
+                    <article class="experience-card">
+                        <div class="experience-card__heading">
+                            <span class="experience-card__number">01</span>
+                            <h3>Leadership &amp; Events</h3>
+                        </div>
+                        <ul class="experience-list">
+                            <li>
+                                <h4>Chess Tournament Organizer</h4>
+                                <p>Led the planning and hosting of a Grade 10 chess tournament, coordinating with participants and fellow hosts and managing the event from start to finish.</p>
+                            </li>
+                            <li>
+                                <h4>Marathon Organizer</h4>
+                                <p>Organized a Grade 11 marathon to encourage healthy activity. Coordinated event logistics, kept participants on pace and motivated, and minimized disruption to others.</p>
+                            </li>
+                            <li>
+                                <h4>Chemistry Science Fair</h4>
+                                <p>Collaborated with lab partners on a Grade 11 school chemistry fair, coordinating our work and explaining the reactions to judges.</p>
+                            </li>
+                        </ul>
+                    </article>
+                    <article class="experience-card">
+                        <div class="experience-card__heading">
+                            <span class="experience-card__number">02</span>
+                            <h3>Academic &amp; Technical</h3>
+                        </div>
+                        <ul class="experience-list">
+                            <li>
+                                <h4>Software Internship</h4>
+                                <p>Completed a summer 2026 internship at Kripton, a software company, with training in APIs, databases, and API requests.</p>
+                            </li>
+                            <li>
+                                <h4>Mathematics &amp; Science Olympiads</h4>
+                                <p>Participated in several mathematics and science Olympiads during high school, including the STEM Olympiad.</p>
+                            </li>
+                            <li>
+                                <h4>Physics Tutor</h4>
+                                <p>Taught a friend with little prior physics knowledge much of the IB Physics HL curriculum in one night to help prepare them for the CSCA Physics I exam. They earned 50% on the exam.</p>
+                            </li>
+                            <li>
+                                <h4>IB Math AA Research</h4>
+                                <p>Independently researched a topic for my IB Math AA paper, combining second-order differential equations, air resistance, and oscillations.</p>
+                            </li>
+                        </ul>
+                    </article>
+                </div>
+            </div>
+        </dialog>
+        <dialog class="contact-dialog" id="contact-dialog" aria-labelledby="contact-title">
+            <div class="contact-dialog__content">
+                <header class="contact-dialog__header">
+                    <h2 id="contact-title">Contact Uplink</h2>
+                    <button class="contact-dialog__close" type="button" aria-label="Close contact information">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </header>
+                <ul class="contact-list">
+                    <li class="contact-item">
+                        <span class="contact-item__icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24">
+                                <circle cx="12" cy="8" r="3.5"></circle>
+                                <path d="M4.5 20c.5-4 3-6 7.5-6s7 2 7.5 6"></path>
+                            </svg>
+                        </span>
+                        <span class="contact-item__details">
+                            <span class="contact-item__label">Full name</span>
+                            <span class="contact-item__value">Yasin Gadirbayli</span>
+                        </span>
+                    </li>
+                    <li class="contact-item">
+                        <span class="contact-item__icon contact-item__icon--phone" aria-hidden="true">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M7 3.5 4.5 5c-.9.6-.8 2.2.1 4.1 2.1 4.3 5.5 7.7 9.8 9.8 1.9.9 3.5 1 4.1.1l1.5-2.5-4.1-3-1.8 1.8a17 17 0 0 1-5.4-5.4l1.8-1.8L7 3.5Z"></path>
+                            </svg>
+                        </span>
+                        <span class="contact-item__details">
+                            <span class="contact-item__label">Phone</span>
+                            <a class="contact-item__value" href="tel:+994555736936">(+994) 55 573 69 36</a>
+                        </span>
+                    </li>
+                    <li class="contact-item">
+                        <span class="contact-item__icon contact-item__icon--gmail" aria-hidden="true">
+                            <img src="static/images/gmail-logo.png" alt="">
+                        </span>
+                        <span class="contact-item__details">
+                            <span class="contact-item__label">Gmail</span>
+                            <a class="contact-item__value" href="mailto:ygadirbayli@gmail.com">ygadirbayli@gmail.com</a>
+                        </span>
+                    </li>
+                    <li class="contact-item">
+                        <span class="contact-item__icon contact-item__icon--github" aria-hidden="true">
+                            <img src="static/images/github-logo.png" alt="">
+                        </span>
+                        <span class="contact-item__details">
+                            <span class="contact-item__label">GitHub</span>
+                            <a class="contact-item__value" href="https://github.com/YasinHuman">YasinHuman</a>
+                        </span>
+                    </li>
+                </ul>
+            </div>
+        </dialog>
+        <dialog class="future-goals-dialog" id="future-goals-dialog" aria-labelledby="future-goals-title">
+            <div class="future-goals-dialog__content">
+                <header class="future-goals-dialog__header">
+                    <h2 id="future-goals-title">Future Goals</h2>
+                </header>
+                <button class="future-goals-dialog__close" type="button" aria-label="Close future goals">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+                <p>To build successful businesses in the software and technology industries, eventually establish my own robotics company, and develop innovative robotic systems. My long-term ambition is to push the boundaries of engineering, artificial intelligence, and robotics by creating technologies that solve real-world problems and bring ambitious ideas to life.</p>
+            </div>
+        </dialog>
+        <div class="skill-blur-layer" aria-hidden="true"></div>
+        <div class="skill-constellation skill-constellation--technical" id="technical-skills-constellation" role="group" aria-label="Technical skills constellation">
+            <button class="skill-constellation__select" type="button" data-bubble="Technical Skills" aria-label="Focus on technical skills" aria-expanded="false" aria-controls="technical-skills-constellation"></button>
+            <h2 class="skill-constellation__title">Technical Skills</h2>
+            <svg class="skill-constellation__lines" viewBox="0 0 240 180" aria-hidden="true">
+                <path d="M25 126 53 73 111 92 191 48"></path>
+            </svg>
+            <button class="skill-star" type="button" data-rating="4" data-tooltip-side="right" style="left: 10.42%; top: 70%;" aria-label="Python, rated 4 out of 5" aria-describedby="skill-python">
+                <span class="skill-star__core" aria-hidden="true"></span>
+                <span class="skill-tooltip" id="skill-python" role="tooltip">Python <span>4/5</span></span>
+            </button>
+            <button class="skill-star" type="button" data-rating="3" style="left: 22.08%; top: 40.56%;" aria-label="MySQL, rated 3 out of 5" aria-describedby="skill-mysql">
+                <span class="skill-star__core" aria-hidden="true"></span>
+                <span class="skill-tooltip" id="skill-mysql" role="tooltip">MySQL <span>3/5</span></span>
+            </button>
+            <button class="skill-star" type="button" data-rating="3" style="left: 46.25%; top: 51.11%;" aria-label="REST APIs, rated 3 out of 5" aria-describedby="skill-rest-apis">
+                <span class="skill-star__core" aria-hidden="true"></span>
+                <span class="skill-tooltip" id="skill-rest-apis" role="tooltip">REST APIs <span>3/5</span></span>
+            </button>
+            <button class="skill-star" type="button" data-rating="2" style="left: 79.58%; top: 26.67%;" aria-label="HTML, CSS, and JavaScript, rated 2 out of 5" aria-describedby="skill-web">
+                <span class="skill-star__core" aria-hidden="true"></span>
+                <span class="skill-tooltip" id="skill-web" role="tooltip">HTML/CSS/JavaScript <span>2/5</span></span>
+            </button>
+        </div>
+        <div class="skill-constellation skill-constellation--analytical" id="analytical-skills-constellation" role="group" aria-label="Analytical skills constellation">
+            <button class="skill-constellation__select" type="button" data-bubble="Analytical Skills" aria-label="Focus on analytical skills" aria-expanded="false" aria-controls="analytical-skills-constellation"></button>
+            <h2 class="skill-constellation__title">Analytical Skills</h2>
+            <svg class="skill-constellation__lines" viewBox="0 0 240 180" aria-hidden="true">
+                <path d="M22 108 48 58 82 84 112 30 143 69 175 44 213 89"></path>
+                <path d="M143 69 162 136"></path>
+            </svg>
+            <button class="skill-star" type="button" data-rating="3" style="left: 9.17%; top: 60%;" aria-label="Mathematical Modelling, rated 3 out of 5" aria-describedby="skill-modelling">
+                <span class="skill-star__core" aria-hidden="true"></span>
+                <span class="skill-tooltip" id="skill-modelling" role="tooltip">Mathematical Modelling <span>3/5</span></span>
+            </button>
+            <button class="skill-star" type="button" data-rating="5" style="left: 20%; top: 32.22%;" aria-label="Problem Solving, rated 5 out of 5" aria-describedby="skill-problem-solving">
+                <span class="skill-star__core" aria-hidden="true"></span>
+                <span class="skill-tooltip" id="skill-problem-solving" role="tooltip">Problem Solving <span>5/5</span></span>
+            </button>
+            <button class="skill-star" type="button" data-rating="4" style="left: 34.17%; top: 46.67%;" aria-label="Scientific Research, rated 4 out of 5" aria-describedby="skill-scientific-research">
+                <span class="skill-star__core" aria-hidden="true"></span>
+                <span class="skill-tooltip" id="skill-scientific-research" role="tooltip">Scientific Research <span>4/5</span></span>
+            </button>
+            <button class="skill-star" type="button" data-rating="5" style="left: 46.67%; top: 16.67%;" aria-label="Logical Reasoning, rated 5 out of 5" aria-describedby="skill-logical-reasoning">
+                <span class="skill-star__core" aria-hidden="true"></span>
+                <span class="skill-tooltip" id="skill-logical-reasoning" role="tooltip">Logical Reasoning <span>5/5</span></span>
+            </button>
+            <button class="skill-star" type="button" data-rating="4" style="left: 59.58%; top: 38.33%;" aria-label="Statistical Analysis, rated 4 out of 5" aria-describedby="skill-statistical-analysis">
+                <span class="skill-star__core" aria-hidden="true"></span>
+                <span class="skill-tooltip" id="skill-statistical-analysis" role="tooltip">Statistical Analysis <span>4/5</span></span>
+            </button>
+            <button class="skill-star" type="button" data-rating="4" data-tooltip-side="left" style="left: 72.92%; top: 24.44%;" aria-label="Rapid Comprehension, rated 4 out of 5" aria-describedby="skill-rapid-comprehension">
+                <span class="skill-star__core" aria-hidden="true"></span>
+                <span class="skill-tooltip" id="skill-rapid-comprehension" role="tooltip">Rapid Comprehension <span>4/5</span></span>
+            </button>
+            <button class="skill-star" type="button" data-rating="5" data-tooltip-side="left" style="left: 88.75%; top: 49.44%;" aria-label="Experimental Learning, rated 5 out of 5" aria-describedby="skill-experimental-learning">
+                <span class="skill-star__core" aria-hidden="true"></span>
+                <span class="skill-tooltip" id="skill-experimental-learning" role="tooltip">Experimental Learning <span>5/5</span></span>
+            </button>
+            <button class="skill-star" type="button" data-rating="6" style="left: 67.5%; top: 75.56%;" aria-label="Pattern Recognition, rated 6 out of 5" aria-describedby="skill-pattern-recognition">
+                <span class="skill-star__core" aria-hidden="true"></span>
+                <span class="skill-tooltip" id="skill-pattern-recognition" role="tooltip">Pattern Recognition <span>6/5</span></span>
+            </button>
+        </div>
+        <div class="skill-constellation skill-constellation--interpersonal" id="interpersonal-skills-constellation" role="group" aria-label="Interpersonal skills constellation">
+            <button class="skill-constellation__select" type="button" data-bubble="Interpersonal Skills" aria-label="Focus on interpersonal skills" aria-expanded="false" aria-controls="interpersonal-skills-constellation"></button>
+            <h2 class="skill-constellation__title">Interpersonal Skills</h2>
+            <svg class="skill-constellation__lines" viewBox="0 0 240 180" aria-hidden="true">
+                <path d="M24 125 55 77 95 98 124 35 157 69 194 49 213 118 M24 125 95 98"></path>
+            </svg>
+            <button class="skill-star" type="button" data-rating="3" data-tooltip-side="right" style="left: 10%; top: 69.44%;" aria-label="Leadership, rated 3 out of 5" aria-describedby="skill-leadership">
+                <span class="skill-star__core" aria-hidden="true"></span>
+                <span class="skill-tooltip" id="skill-leadership" role="tooltip">Leadership <span>3/5</span></span>
+            </button>
+            <button class="skill-star" type="button" data-rating="3" style="left: 22.92%; top: 42.78%;" aria-label="Teamwork, rated 3 out of 5" aria-describedby="skill-teamwork">
+                <span class="skill-star__core" aria-hidden="true"></span>
+                <span class="skill-tooltip" id="skill-teamwork" role="tooltip">Teamwork <span>3/5</span></span>
+            </button>
+            <button class="skill-star" type="button" data-rating="4" style="left: 39.58%; top: 54.44%;" aria-label="Communication, rated 4 out of 5" aria-describedby="skill-communication">
+                <span class="skill-star__core" aria-hidden="true"></span>
+                <span class="skill-tooltip" id="skill-communication" role="tooltip">Communication <span>4/5</span></span>
+            </button>
+            <button class="skill-star" type="button" data-rating="4" style="left: 51.67%; top: 19.44%;" aria-label="Event Management, rated 4 out of 5" aria-describedby="skill-event-management">
+                <span class="skill-star__core" aria-hidden="true"></span>
+                <span class="skill-tooltip" id="skill-event-management" role="tooltip">Event Management <span>4/5</span></span>
+            </button>
+            <button class="skill-star" type="button" data-rating="5" style="left: 65.42%; top: 38.33%;" aria-label="Public Speaking, rated 5 out of 5" aria-describedby="skill-public-speaking">
+                <span class="skill-star__core" aria-hidden="true"></span>
+                <span class="skill-tooltip" id="skill-public-speaking" role="tooltip">Public Speaking <span>5/5</span></span>
+            </button>
+            <button class="skill-star" type="button" data-rating="4" data-tooltip-side="left" style="left: 80.42%; top: 27.22%;" aria-label="Organization, rated 4 out of 5" aria-describedby="skill-organization">
+                <span class="skill-star__core" aria-hidden="true"></span>
+                <span class="skill-tooltip" id="skill-organization" role="tooltip">Organization <span>4/5</span></span>
+            </button>
+            <button class="skill-star" type="button" data-rating="4" style="left: 88.33%; top: 65.56%;" aria-label="Tutoring and Knowledge Sharing, rated 4 out of 5" aria-describedby="skill-tutoring">
+                <span class="skill-star__core" aria-hidden="true"></span>
+                <span class="skill-tooltip" id="skill-tutoring" role="tooltip">Tutoring &amp; Knowledge Sharing <span>4/5</span></span>
+            </button>
+        </div>
+        <button class="skill-constellation-back" type="button" hidden>
+            <span aria-hidden="true">&larr;</span> All constellations
+        </button>
+        <button class="shooting-star" type="button" data-bubble="Future Goals" aria-label="Open future goals" aria-haspopup="dialog" aria-controls="future-goals-dialog">
+            <img src="static/images/shooting-star.png" alt="" aria-hidden="true">
+        </button>
+        <button class="space-probe" type="button" data-bubble="Contact" aria-label="Open contact information" aria-haspopup="dialog" aria-controls="contact-dialog">
+            <svg class="space-probe__art" viewBox="0 0 360 210" aria-hidden="true">
+                <defs>
+                    <radialGradient id="probe-dish-fill" cx="30%" cy="24%" r="85%">
+                        <stop offset="0" stop-color="#344b66"></stop>
+                        <stop offset="0.55" stop-color="#14263d"></stop>
+                        <stop offset="1" stop-color="#080f21"></stop>
+                    </radialGradient>
+                    <linearGradient id="probe-panel-fill" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0" stop-color="#957342"></stop>
+                        <stop offset="0.48" stop-color="#604729"></stop>
+                        <stop offset="1" stop-color="#35291f"></stop>
+                    </linearGradient>
+                    <clipPath id="probe-left-panel">
+                        <path d="m15 60 92-8 5 96-92 8z"></path>
+                    </clipPath>
+                    <clipPath id="probe-right-panel">
+                        <path d="m253 52 92 8-5 96-92-8z"></path>
+                    </clipPath>
+                </defs>
+
+                <path class="probe-panel-arm" d="m107 86 31 8m-31 30 31-11m84-19 31-8m-31 27 31 11"></path>
+                <path class="probe-panel" d="m15 60 92-8 5 96-92 8z"></path>
+                <path class="probe-panel-grid" clip-path="url(#probe-left-panel)" d="m38 58 5 97m29-100 5 98m29-100 5 98M16 90l94-7m-92 39 95-7"></path>
+                <path class="probe-panel" d="m253 52 92 8-5 96-92-8z"></path>
+                <path class="probe-panel-grid" clip-path="url(#probe-right-panel)" d="m276 54-5 98m29-95-5 98m29-95-5 98m-66-75 94 8m-96 32 94 8"></path>
+
+                <ellipse class="probe-dish-shadow" cx="180" cy="105" rx="51" ry="48"></ellipse>
+                <ellipse class="probe-dish" cx="180" cy="100" rx="47" ry="44"></ellipse>
+                <ellipse class="probe-dish-rim" cx="180" cy="100" rx="47" ry="44"></ellipse>
+                <ellipse class="probe-dish-inner" cx="177" cy="96" rx="33" ry="31"></ellipse>
+                <path class="probe-dish-mesh" d="m180 100-42-21m42 21-24-36m24 36-2-44m2 44 21-39m-21 39 43-22m-43 22 46 2m-46-2 40 27m-40-27 21 38m-21-38-3 43m3-43-27 34m27-34-45 12"></path>
+                <path class="probe-dish-highlight" d="M147 73a43 41 0 0 1 49-13"></path>
+                <circle class="probe-dish-hub" cx="180" cy="100" r="9"></circle>
+                <circle class="probe-dish-eye" cx="177" cy="97" r="4"></circle>
+            </svg>
+        </button>
+    </main>
+</body>
+</html>
