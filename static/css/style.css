@@ -31,6 +31,156 @@ body {
         #080610;
 }
 
+.galaxy-controls {
+    position: absolute;
+    z-index: 35;
+    top: 18px;
+    right: 20px;
+    left: 20px;
+    display: flex;
+    justify-content: space-between;
+    pointer-events: none;
+}
+
+.galaxy-controls__button {
+    display: inline-flex;
+    min-height: 40px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 15px;
+    border: 1px solid rgba(195, 173, 255, 0.48);
+    border-radius: 999px;
+    color: #eee8ff;
+    background: rgba(14, 10, 25, 0.82);
+    box-shadow: 0 0 18px rgba(124, 77, 194, 0.12);
+    font: inherit;
+    cursor: pointer;
+    pointer-events: auto;
+    backdrop-filter: blur(10px);
+}
+
+.galaxy-controls__button:hover {
+    border-color: rgba(220, 198, 255, 0.85);
+    background: rgba(31, 21, 51, 0.94);
+}
+
+.galaxy-controls__button:focus-visible,
+.home-screen__explore:focus-visible {
+    outline: none;
+}
+
+.galaxy-home-button {
+    border-color: rgba(195, 173, 255, 0.48);
+}
+
+.labels-toggle[aria-pressed="true"] {
+    border-color: rgba(178, 153, 235, 0.32);
+    color: rgba(230, 221, 247, 0.72);
+}
+
+.universe.has-focused-solar-system .galaxy-home-button,
+.universe.has-focused-constellation .galaxy-home-button {
+    display: none;
+}
+
+.home-screen {
+    position: absolute;
+    z-index: 40;
+    inset: 0;
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    overflow: auto;
+    padding: clamp(72px, 13vh, 132px) clamp(20px, 5vw, 68px) 32px;
+    background: rgba(68, 72, 84, 0.16);
+    backdrop-filter: grayscale(0.25) brightness(0.76);
+}
+
+.home-screen::before {
+    position: absolute;
+    inset: 0;
+    background-image:
+        radial-gradient(1px 1px at 12% 18%, #fff, transparent),
+        radial-gradient(1px 1px at 23% 72%, #bda7ff, transparent),
+        radial-gradient(1px 1px at 77% 24%, #e0d4ff, transparent),
+        radial-gradient(1px 1px at 88% 68%, #fff, transparent),
+        radial-gradient(1px 1px at 54% 88%, #ceb5ff, transparent);
+    background-size: 360px 300px;
+    content: "";
+    opacity: 0.56;
+    pointer-events: none;
+}
+
+.home-screen[hidden] {
+    display: none;
+}
+
+.home-screen__content {
+    position: relative;
+    width: min(520px, 45vw);
+    text-align: left;
+}
+
+.home-screen__content h1 {
+    margin: 0;
+    color: #f5efff;
+    font-size: clamp(2.4rem, 6vw, 4.8rem);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    line-height: 1.12;
+    text-shadow: 0 0 24px rgba(185, 143, 255, 0.42);
+}
+
+.home-screen__intro {
+    max-width: 42ch;
+    margin: 22px 0 28px;
+    color: rgba(238, 232, 249, 0.84);
+    font-size: clamp(1.05rem, 2vw, 1.2rem);
+    line-height: 1.7;
+}
+
+.home-screen__explore {
+    min-height: 58px;
+    padding: 0 30px;
+    border: 1px solid rgba(202, 172, 255, 0.78);
+    border-radius: 5px;
+    color: #fbf8ff;
+    background: linear-gradient(135deg, rgba(91, 57, 145, 0.96), rgba(54, 43, 107, 0.96));
+    box-shadow: 0 0 24px rgba(148, 105, 220, 0.28);
+    font: inherit;
+    font-size: clamp(1.15rem, 2vw, 1.35rem);
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+}
+
+.home-screen__explore:hover {
+    transform: translateY(-2px);
+    border-color: #e4d4ff;
+    box-shadow: 0 0 32px rgba(167, 127, 235, 0.42);
+}
+
+.universe.is-home > :not(.home-screen) {
+    pointer-events: none;
+}
+
+.universe.is-home .galaxy-controls {
+    visibility: hidden;
+}
+
+.universe.is-home .solar-system__label,
+.universe.is-home .skill-constellation__title {
+    visibility: hidden;
+}
+
+.universe.is-home .black-hole::after,
+.universe.is-home .shooting-star::after,
+.universe.is-home .space-probe::after,
+.universe.is-home .skill-constellation__select::after {
+    visibility: hidden;
+    content: none;
+}
+
 .universe::before {
     position: absolute;
     z-index: 0;
@@ -1008,7 +1158,7 @@ a.contact-item__value:hover {
 }
 
 .skill-constellation--technical {
-    top: 2%;
+    top: 10%;
     left: 4%;
     width: clamp(160px, 13.2vw, 190px);
 }
@@ -1625,8 +1775,24 @@ a.contact-item__value:hover {
         width: clamp(88px, 23vw, 130px);
     }
 
+    .galaxy-controls {
+        top: 12px;
+        right: 12px;
+        left: 12px;
+    }
+
+    .galaxy-controls__button {
+        min-height: 36px;
+        padding: 0 12px;
+        font-size: 0.88rem;
+    }
+
+    .home-screen__content {
+        width: min(520px, 100%);
+    }
+
     .skill-constellation--technical {
-        top: 2%;
+        top: 11%;
         left: 4%;
         width: clamp(125px, 34vw, 138px);
     }
@@ -1752,6 +1918,7 @@ a.contact-item__value:hover {
     .shooting-star,
     .space-probe,
     .space-probe__art,
+    .home-screen__explore,
     .experience-dialog__content,
     .future-goals-dialog__content,
     .skill-star[data-rating="6"] .skill-star__core,
@@ -1762,4 +1929,20 @@ a.contact-item__value:hover {
         animation: none;
         transition: none;
     }
+}
+
+.universe.has-labels-hidden .solar-system__label,
+.universe.has-labels-hidden .solar-model__tooltip,
+.universe.has-labels-hidden .skill-tooltip,
+.universe.has-labels-hidden .skill-constellation__title {
+    visibility: hidden !important;
+    opacity: 0 !important;
+}
+
+.universe.has-labels-hidden .black-hole::after,
+.universe.has-labels-hidden .shooting-star::after,
+.universe.has-labels-hidden .space-probe::after,
+.universe.has-labels-hidden .skill-constellation__select::after {
+    visibility: hidden !important;
+    content: none !important;
 }

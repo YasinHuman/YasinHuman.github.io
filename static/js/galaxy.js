@@ -2,6 +2,10 @@ const canvas = document.querySelector("#galaxy");
 const context = canvas.getContext("2d");
 const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
 const universe = document.querySelector(".universe");
+const homeScreen = document.querySelector(".home-screen");
+const exploreGalaxyButton = document.querySelector(".home-screen__explore");
+const homeButton = document.querySelector(".galaxy-home-button");
+const labelsToggle = document.querySelector(".labels-toggle");
 const blackHole = document.querySelector(".black-hole");
 const experienceDialog = document.querySelector("#experience-dialog");
 const experienceDialogClose = document.querySelector(".experience-dialog__close");
@@ -52,6 +56,44 @@ let solarModelAnimationFrame = 0;
 let startTime = null;
 let solarModelStartTime = null;
 let activeConstellation = null;
+
+function setGalaxyInert(isInert) {
+    for (const child of universe.children) {
+        if (child !== homeScreen) {
+            child.inert = isInert;
+        }
+    }
+}
+
+function enterGalaxy() {
+    universe.classList.remove("is-home");
+    homeScreen.hidden = true;
+    setGalaxyInert(false);
+    updateMotionPreference();
+}
+
+function returnHome() {
+    if (universe.classList.contains("has-focused-solar-system")) {
+        returnToGalaxy();
+    }
+    if (activeConstellation !== null) {
+        returnToConstellations();
+    }
+
+    universe.classList.add("is-home");
+    homeScreen.hidden = false;
+    setGalaxyInert(true);
+    updateMotionPreference();
+}
+
+function toggleLabels() {
+    const labelsHidden = universe.classList.toggle("has-labels-hidden");
+    labelsToggle.setAttribute("aria-pressed", String(labelsHidden));
+    labelsToggle.textContent = labelsHidden ? "Show labels" : "Hide labels";
+    labelsToggle.setAttribute("aria-label", labelsHidden ? "Show labels" : "Hide labels");
+}
+
+setGalaxyInert(true);
 
 function randomGenerator(seed) {
     let value = seed;
@@ -214,6 +256,9 @@ motionPreference.addEventListener("change", updateMotionPreference);
 resizeCanvas();
 updateMotionPreference();
 
+exploreGalaxyButton.addEventListener("click", enterGalaxy);
+homeButton.addEventListener("click", returnHome);
+labelsToggle.addEventListener("click", toggleLabels);
 blackHole.addEventListener("click", () => experienceDialog.showModal());
 experienceDialogClose.addEventListener("click", () => experienceDialog.close());
 spaceProbe.addEventListener("click", () => contactDialog.showModal());

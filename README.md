@@ -32,6 +32,8 @@ The text files are reference notes; the website currently uses content written i
 
 ## Interactions
 
+- The home screen is the entry point; choose **Explore the galaxy** to continue.
+- Use **Home** to return to the landing page and **Hide labels/Show labels** to toggle the on-screen labels.
 - Select the black hole to view experiences.
 - Select the galaxy's **Interests/Education** marker to focus the solar system. Hover over the Sun or planets to see their labels, then select one to open its details.
 - Select a constellation to focus its skills.

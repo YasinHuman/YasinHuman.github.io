@@ -10,7 +10,7 @@
     <script src="static/js/galaxy.js" defer></script>
 </head>
 <body>
-    <main class="universe" aria-label="A stylized spiral galaxy">
+    <main class="universe is-home" aria-label="Personal website and interactive galaxy">
         <div class="space-glow" aria-hidden="true"></div>
         <canvas
             class="galaxy-canvas"
@@ -20,6 +20,10 @@
         ></canvas>
 
         <div class="galaxy-haze" aria-hidden="true"></div>
+        <nav class="galaxy-controls" aria-label="Galaxy controls">
+            <button class="galaxy-controls__button galaxy-home-button" type="button">Home</button>
+            <button class="galaxy-controls__button labels-toggle" type="button" aria-pressed="false">Hide labels</button>
+        </nav>
         <button
             class="solar-system"
             type="button"
@@ -402,6 +406,13 @@
                 <circle class="probe-dish-eye" cx="177" cy="97" r="4"></circle>
             </svg>
         </button>
+        <section class="home-screen" aria-labelledby="home-title">
+            <div class="home-screen__content">
+                <h1 id="home-title">Welcome to my galaxy</h1>
+                <p class="home-screen__intro">My name is Yasin Gadirbayli. I graduated from Dunya School's IB programme and I am a first year at the ADA university's Electrical and Electronic Engineering course in Azerbaijan. You can learn about me in this site!</p>
+                <button class="home-screen__explore" type="button">Explore the galaxy</button>
+            </div>
+        </section>
     </main>
 </body>
 </html>
